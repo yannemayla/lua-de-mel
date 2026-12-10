@@ -61,7 +61,7 @@ window.DESTINOS = [
     refeicoes: [['Restaurante fora do resort', 180], ['Bebidas e extras', 120]]
   },
   {
-    id: 'bonito', nome: 'Bonito', pais: 'Brasil (MS)', busca: 'Campo Grande', hotelBusca: 'Bonito, Mato Grosso do Sul',
+    id: 'bonito', nome: 'Bonito', pais: 'Brasil (MS)', busca: 'Campo Grande', hotelBusca: 'Bonito, Mato Grosso do Sul', termoFoto: 'Bonito Mato Grosso do Sul',
     melhorEpoca: 'abril a outubro',
     resumo: 'Rios cristalinos, flutuação e grutas. Precisa de carro para se locomover.',
     voo: 1300, hotel: 480, transfer: 900, comidaDia: 150,

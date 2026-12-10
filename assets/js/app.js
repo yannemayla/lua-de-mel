@@ -19,7 +19,8 @@
   var S = {
     ini: { pessoas: 2, ida: '2027-11-05', volta: '2027-11-15', partida: 'Rio de Janeiro', orcamento: 0 },
     favoritos: [], comparar: [], custom: [], ajustes: {}, sel: {},
-    aba: 'destinos', aberto: null, filtro: 'todos'
+    aba: 'destinos', aberto: null, filtro: 'todos',
+    fotoAberta: null, termoFoto: '', resultados: null, buscando: false, erroBusca: null, fotoTentada: false
   };
 
   function carregar() {
@@ -100,10 +101,95 @@
       '&group_adults=' + S.ini.pessoas + '&no_rooms=1';
   }
 
+  /* ---------- fotos e mapa ---------- */
+  function termoFotoDe(d) { return d.termoFoto || d.nome; }
+  function mapaTermo(d) { return d.nome + ', ' + d.pais; }
+  function linkMapa(d) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapaTermo(d)); }
+  function srcMapa(d) { return 'https://www.google.com/maps?q=' + encodeURIComponent(mapaTermo(d)) + '&output=embed'; }
+
+  function buscarFotos(termo) {
+    var url = 'https://api.openverse.org/v1/images/?page_size=12&license=cc0,pdm,by,by-sa&mature=false&q=' + encodeURIComponent(termo);
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('busca');
+      return r.json();
+    }).then(function (j) {
+      return (j.results || []).filter(function (x) { return x.url; }).map(function (x) {
+        var lic = ((x.license || '').toUpperCase() + (x.license_version ? ' ' + x.license_version : '')).trim();
+        return {
+          url: x.url, thumb: x.thumbnail || x.url,
+          credito: x.creator || '', licenca: lic ? 'Licença ' + lic : '',
+          link: x.foreign_landing_url || x.url
+        };
+      });
+    });
+  }
+
+  /* preenche uma foto para cada destino que ainda não tem (uma vez por abertura) */
+  function completarFotos() {
+    if (S.fotoTentada) return;
+    S.fotoTentada = true;
+    var pendentes = destinos().filter(function (d) { return !d.foto; });
+    var i = 0;
+    (function proximo() {
+      if (i >= pendentes.length) return;
+      var d = pendentes[i++];
+      buscarFotos(termoFotoDe(d)).then(function (lista) {
+        if (lista.length) setCampo(d.id, 'foto', lista[0]);
+      }).catch(function () { /* sem rede: fica o fundo colorido */ }).then(function () {
+        if (S.aba === 'destinos') render();
+        proximo();
+      });
+    })();
+  }
+
+  function blocoFoto(d) {
+    var f = d.foto;
+    var out = '<section class="bloco"><h3>Foto</h3>';
+    if (f) {
+      out += '<img class="foto-grande" src="' + esc(f.url) + '" alt="' + esc(d.nome) + '" loading="lazy">' +
+        '<p class="creditos">' + (f.credito ? 'Foto: ' + esc(f.credito) + ' · ' : '') + esc(f.licenca || '') +
+        (f.link ? ' · <a href="' + esc(f.link) + '" target="_blank" rel="noopener">origem</a>' : '') + '</p>';
+    } else {
+      out += '<p class="aviso">Sem foto ainda. Busque uma ou cole o endereço de uma imagem.</p>';
+    }
+    out += '<div class="links">' +
+      '<button class="btn pequeno" data-acao="abrir-foto" data-id="' + d.id + '">' + (S.fotoAberta === d.id ? 'Fechar busca' : 'Trocar foto') + '</button>' +
+      (f ? '<button class="btn fantasma pequeno" data-acao="tirar-foto" data-id="' + d.id + '">Tirar foto</button>' : '') +
+      '</div>';
+    if (S.fotoAberta === d.id) out += pickerFoto(d);
+    return out + '</section>';
+  }
+
+  function pickerFoto(d) {
+    var termo = S.termoFoto || termoFotoDe(d);
+    var h = '<div class="buscar-foto"><label>Buscar imagem<input type="text" id="termo-foto" value="' + esc(termo) + '"></label>' +
+      '<div class="links"><button class="btn primario pequeno" data-acao="buscar-foto" data-id="' + d.id + '">Buscar</button></div>';
+    if (S.buscando) h += '<p class="resumo">Buscando...</p>';
+    if (S.erroBusca) h += '<p class="aviso">' + esc(S.erroBusca) + '</p>';
+    if (S.resultados && S.resultados.length) {
+      h += '<div class="grade-fotos">';
+      S.resultados.forEach(function (x, i) {
+        h += '<button data-acao="escolher-foto" data-id="' + d.id + '" data-i="' + i + '" title="' + esc(x.credito) + '"><img src="' + esc(x.thumb) + '" alt=""></button>';
+      });
+      h += '</div>';
+    } else if (S.resultados) {
+      h += '<p class="resumo">Nenhuma imagem encontrada. Tente outro termo.</p>';
+    }
+    h += '<label>Ou cole o endereço de uma imagem<input type="url" id="url-foto" placeholder="https://..."></label>' +
+      '<div class="links"><button class="btn pequeno" data-acao="usar-url" data-id="' + d.id + '">Usar esse endereço</button></div></div>';
+    return h;
+  }
+
+  function mapaHtml(d) {
+    return '<section class="bloco"><h3>Onde fica</h3>' +
+      '<iframe class="mapa" src="' + esc(srcMapa(d)) + '" title="Mapa de ' + esc(d.nome) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>' +
+      '<div class="links"><a href="' + esc(linkMapa(d)) + '" target="_blank" rel="noopener">Abrir no Google Maps</a></div></section>';
+  }
+
   /* ---------- telas ---------- */
   function topo() {
     return '' +
-      '<header class="topo"><h1>Lua de mel</h1>' +
+      '<header class="topo"><img class="monograma" src="assets/img/monograma-oval.svg" alt=""><h1>Lua de mel</h1>' +
       '<p>Compare destinos com estimativas e confira o preço real nos sites de busca.</p></header>' +
       '<section class="config">' +
         '<label>Pessoas<input type="number" min="1" max="6" data-campo="pessoas" value="' + S.ini.pessoas + '"></label>' +
@@ -142,6 +228,7 @@
       var fav = S.favoritos.indexOf(d.id) >= 0;
       var cmp = S.comparar.indexOf(d.id) >= 0;
       html += '<article class="card' + (fav ? ' favorito' : '') + '">' +
+        (d.foto ? '<div class="card-foto" style="background-image:url(&quot;' + esc(d.foto.thumb || d.foto.url) + '&quot;)"></div>' : '<div class="card-foto"></div>') +
         '<div class="card-topo"><div><h2>' + esc(d.nome) + '</h2>' +
         '<div class="sub">' + esc(d.pais) + ' · melhor época: ' + esc(d.melhorEpoca) + '</div></div>' +
         '<button class="estrela" data-acao="fav" data-id="' + d.id + '" title="Favoritar">' + (fav ? '★' : '☆') + '</button></div>' +
@@ -172,6 +259,7 @@
         '<button class="chip' + (cmp ? ' ativo' : '') + '" data-acao="cmp-btn" data-id="' + d.id + '">' + (cmp ? 'Na comparação' : 'Incluir na comparação') + '</button>' +
       '</div>' +
 
+      blocoFoto(d) + mapaHtml(d) +
       '<section class="bloco"><h3>Preços de referência</h3>' +
         '<p class="aviso">Estimativas para comparar destinos. Antes de decidir, confira o preço real na data escolhida pelos links abaixo.</p>' +
         '<div class="campos">' +
@@ -345,6 +433,43 @@
     }
     else if (acao === 'tirar-comp') { alternarLista(S.comparar, id); }
     else if (acao === 'sel') { return; }
+    else if (acao === 'abrir-foto') {
+      var dd = achar(id);
+      S.fotoAberta = S.fotoAberta === id ? null : id;
+      S.termoFoto = dd ? termoFotoDe(dd) : '';
+      S.resultados = null; S.erroBusca = null;
+    }
+    else if (acao === 'buscar-foto') {
+      var campoTermo = document.getElementById('termo-foto');
+      var termo = campoTermo ? campoTermo.value.trim() : '';
+      if (!termo) return;
+      S.termoFoto = termo; S.buscando = true; S.erroBusca = null; S.resultados = null;
+      render();
+      buscarFotos(termo).then(function (lista) {
+        S.resultados = lista;
+      }).catch(function () {
+        S.erroBusca = 'Não consegui buscar agora. Tente de novo ou cole o endereço de uma imagem.';
+      }).then(function () {
+        S.buscando = false;
+        render();
+      });
+      return;
+    }
+    else if (acao === 'escolher-foto') {
+      var escolhida = (S.resultados || [])[parseInt(el.getAttribute('data-i'), 10)];
+      if (escolhida) setCampo(id, 'foto', escolhida);
+      S.fotoAberta = null; S.resultados = null; S.erroBusca = null;
+    }
+    else if (acao === 'usar-url') {
+      var campoUrl = document.getElementById('url-foto');
+      var endereco = campoUrl ? campoUrl.value.trim() : '';
+      if (!/^https:\/\//i.test(endereco)) { alert('Cole um endereço que comece com https://'); return; }
+      setCampo(id, 'foto', { url: endereco, thumb: endereco, credito: '', licenca: '', link: endereco });
+      S.fotoAberta = null; S.resultados = null; S.erroBusca = null;
+    }
+    else if (acao === 'tirar-foto') {
+      setCampo(id, 'foto', null);
+    }
     else if (acao === 'remover') {
       if (confirm('Remover este destino da lista?')) {
         S.custom = S.custom.filter(function (d) { return d.id !== id; });
@@ -428,4 +553,5 @@
 
   carregar();
   render();
+  completarFotos();
 })();
