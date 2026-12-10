@@ -5,7 +5,7 @@
    passeios e refeições = por pessoa. */
 window.DESTINOS = [
   {
-    id: 'noronha', aero: 'FEN', nome: 'Fernando de Noronha', pais: 'Brasil', busca: 'Fernando de Noronha',
+    id: 'noronha', wiki: 'Fernando de Noronha', aero: 'FEN', nome: 'Fernando de Noronha', pais: 'Brasil', busca: 'Fernando de Noronha',
     melhorEpoca: 'setembro a março',
     resumo: 'Mar calmo, água clara e pouca gente. Ótimo para mergulho, praia e silêncio.',
     voo: 1600, hotel: 900, transfer: 250, comidaDia: 180,
@@ -13,7 +13,7 @@ window.DESTINOS = [
     refeicoes: [['Almoço na vila', 90], ['Jantar de frutos do mar', 160]]
   },
   {
-    id: 'maldivas', aero: 'MLE', nome: 'Maldivas', pais: 'Maldivas', busca: 'Maldives',
+    id: 'maldivas', wiki: 'Maldivas', aero: 'MLE', nome: 'Maldivas', pais: 'Maldivas', busca: 'Maldives',
     melhorEpoca: 'novembro a abril',
     resumo: 'Bangalôs sobre a água e o mar mais bonito do roteiro. Viagem cara, com tudo muito reservado.',
     voo: 6500, hotel: 3200, transfer: 600, comidaDia: 300,
@@ -21,7 +21,7 @@ window.DESTINOS = [
     refeicoes: [['Jantar no resort', 250], ['Restaurante local', 120]]
   },
   {
-    id: 'bali', aero: 'DPS', nome: 'Bali', pais: 'Indonésia', busca: 'Bali',
+    id: 'bali', wiki: 'Bali', aero: 'DPS', nome: 'Bali', pais: 'Indonésia', busca: 'Bali',
     melhorEpoca: 'abril a outubro',
     resumo: 'Templos, terraços de arroz, surfe e spa. Muito custo-benefício.',
     voo: 5200, hotel: 700, transfer: 350, comidaDia: 150,
@@ -29,7 +29,7 @@ window.DESTINOS = [
     refeicoes: [['Warung local', 40], ['Jantar à beira-mar', 130]]
   },
   {
-    id: 'santorini', aero: 'JTR', nome: 'Santorini', pais: 'Grécia', busca: 'Santorini',
+    id: 'santorini', wiki: 'Santorini', aero: 'JTR', nome: 'Santorini', pais: 'Grécia', busca: 'Santorini',
     melhorEpoca: 'maio a outubro',
     resumo: 'Casas brancas, pôr do sol famoso e passeios de barco. Muito romântico, mas lotado no verão.',
     voo: 6400, hotel: 1300, transfer: 300, comidaDia: 280,
@@ -37,7 +37,7 @@ window.DESTINOS = [
     refeicoes: [['Taverna com vista', 150], ['Jantar gourmet', 320]]
   },
   {
-    id: 'paris', aero: 'CDG', nome: 'Paris', pais: 'França', busca: 'Paris',
+    id: 'paris', wiki: 'Paris', aero: 'CDG', nome: 'Paris', pais: 'França', busca: 'Paris',
     melhorEpoca: 'abril a junho e setembro a outubro',
     resumo: 'Cafés, museus, Sena e gastronomia. Pode ser cara, mas tem opções para todos os bolsos.',
     voo: 5000, hotel: 1400, transfer: 300, comidaDia: 320,
@@ -45,7 +45,7 @@ window.DESTINOS = [
     refeicoes: [['Bistrô no almoço', 140], ['Jantar em restaurante clássico', 280]]
   },
   {
-    id: 'toscana', aero: 'FLR', nome: 'Toscana', pais: 'Itália', busca: 'Florence', hotelBusca: 'Tuscany',
+    id: 'toscana', wiki: 'Toscana', aero: 'FLR', nome: 'Toscana', pais: 'Itália', busca: 'Florence', hotelBusca: 'Tuscany',
     melhorEpoca: 'abril a junho e setembro a outubro',
     resumo: 'Vinhos, paisagens de colina, agriturismos e cidades pequenas. Ótimo para desacelerar.',
     voo: 5300, hotel: 950, transfer: 800, comidaDia: 260,
@@ -53,7 +53,7 @@ window.DESTINOS = [
     refeicoes: [['Trattoria', 140], ['Jantar em agriturismo', 240]]
   },
   {
-    id: 'cancun', aero: 'CUN', nome: 'Cancún', pais: 'México', busca: 'Cancun',
+    id: 'cancun', wiki: 'Cancún', aero: 'CUN', nome: 'Cancún', pais: 'México', busca: 'Cancun',
     melhorEpoca: 'dezembro a abril',
     resumo: 'Resort all-inclusive, praia de águas claras e cenotes. Mais barato e prático.',
     voo: 2800, hotel: 1300, transfer: 250, comidaDia: 90,
@@ -61,7 +61,7 @@ window.DESTINOS = [
     refeicoes: [['Restaurante fora do resort', 180], ['Bebidas e extras', 120]]
   },
   {
-    id: 'bonito', aero: 'CGR', nome: 'Bonito', pais: 'Brasil (MS)', busca: 'Campo Grande', hotelBusca: 'Bonito, Mato Grosso do Sul', termoFoto: 'Bonito Mato Grosso do Sul',
+    id: 'bonito', wiki: 'Bonito (Mato Grosso do Sul)', aero: 'CGR', nome: 'Bonito', pais: 'Brasil (MS)', busca: 'Campo Grande', hotelBusca: 'Bonito, Mato Grosso do Sul', termoFoto: 'Bonito Mato Grosso do Sul',
     melhorEpoca: 'abril a outubro',
     resumo: 'Rios cristalinos, flutuação e grutas. Precisa de carro para se locomover.',
     voo: 1300, hotel: 480, transfer: 900, comidaDia: 150,
@@ -69,7 +69,7 @@ window.DESTINOS = [
     refeicoes: [['Restaurante de peixe no rio', 120], ['Almoço regional', 80]]
   },
   {
-    id: 'lisboa', aero: 'LIS', nome: 'Lisboa', pais: 'Portugal', busca: 'Lisbon',
+    id: 'lisboa', wiki: 'Lisboa', aero: 'LIS', nome: 'Lisboa', pais: 'Portugal', busca: 'Lisbon',
     melhorEpoca: 'março a junho e setembro a outubro',
     resumo: 'Bairros de azulejo, fado, petiscos e Sintra por perto. Equilíbrio entre preço e charme.',
     voo: 4300, hotel: 750, transfer: 300, comidaDia: 220,
@@ -77,7 +77,7 @@ window.DESTINOS = [
     refeicoes: [['Pastéis e petiscos', 80], ['Jantar de bacalhau', 190]]
   },
   {
-    id: 'maceio', aero: 'MCZ', nome: 'Maceió', pais: 'Brasil (AL)', busca: 'Maceió', hotelBusca: 'Maceió, Alagoas', termoFoto: 'Maceió praia Alagoas',
+    id: 'maceio', wiki: 'Maceió', aero: 'MCZ', nome: 'Maceió', pais: 'Brasil (AL)', busca: 'Maceió', hotelBusca: 'Maceió, Alagoas', termoFoto: 'Maceió praia Alagoas',
     melhorEpoca: 'setembro a março',
     resumo: 'Praias de água morna, piscinas naturais e moqueca. Voo direto do Rio e custo bem menor que o Nordeste de luxo.',
     voo: 1500, hotel: 600, transfer: 400, comidaDia: 140,

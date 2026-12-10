@@ -172,26 +172,50 @@
     });
   }
 
-  /* preenche uma foto para cada destino que ainda não tem (uma vez por abertura) */
+  function fotoValida(d) {
+    return d.foto && d.foto.url ? d.foto : null;
+  }
+
+  /* foto principal do artigo da Wikipédia: é a imagem do próprio lugar */
+  function buscarWikipedia(titulo) {
+    var url = 'https://pt.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(titulo.replace(/ /g, '_'));
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('wiki');
+      return r.json();
+    }).then(function (j) {
+      var grande = j.originalimage || j.thumbnail;
+      if (!grande || !grande.source) throw new Error('sem foto');
+      var pequena = j.thumbnail && j.thumbnail.source ? j.thumbnail.source : grande.source;
+      var pagina = j.content_urls && j.content_urls.desktop ? j.content_urls.desktop.page : 'https://pt.wikipedia.org/wiki/' + encodeURIComponent(titulo);
+      return { url: grande.source, thumb: pequena, credito: 'Wikipédia', licenca: 'licença na página da foto', link: pagina, fonte: 'wiki' };
+    });
+  }
+
+  /* preenche a foto de cada destino (automática, só quando não foi escolhida por você) */
   function completarFotos() {
     if (S.fotoTentada) return;
     S.fotoTentada = true;
-    var pendentes = destinos().filter(function (d) { return !d.foto; });
+    var pendentes = destinos().filter(function (d) {
+      var f = d.foto;
+      if (f && f.manual) return false;
+      if (f && f.fonte === 'wiki' && f.url) return false;
+      return true;
+    });
     var i = 0;
     (function proximo() {
       if (i >= pendentes.length) return;
       var d = pendentes[i++];
-      buscarFotos(termoFotoDe(d)).then(function (lista) {
-        if (lista.length) setCampo(d.id, 'foto', lista[0]);
-      }).catch(function () { /* sem rede: fica o fundo colorido */ }).then(function () {
+      buscarWikipedia(d.wiki || d.nome).then(function (foto) {
+        setCampo(d.id, 'foto', foto);
+      }).catch(function () { /* sem foto: fica o fundo colorido */ }).then(function () {
         if (S.aba === 'destinos') render();
-        setTimeout(proximo, 1200);
+        setTimeout(proximo, 500);
       });
     })();
   }
 
   function blocoFoto(d) {
-    var f = d.foto;
+    var f = fotoValida(d);
     var out = '<section class="bloco"><h3>Foto</h3>';
     if (f) {
       out += '<img class="foto-grande" src="' + esc(f.url) + '" alt="' + esc(d.nome) + '" loading="lazy">' +
@@ -276,7 +300,7 @@
       var fav = S.favoritos.indexOf(d.id) >= 0;
       var cmp = S.comparar.indexOf(d.id) >= 0;
       html += '<article class="card' + (fav ? ' favorito' : '') + '">' +
-        (d.foto ? '<div class="card-foto" style="background-image:url(&quot;' + esc(d.foto.thumb || d.foto.url) + '&quot;)"></div>' : '<div class="card-foto"></div>') +
+        (fotoValida(d) ? '<div class="card-foto" style="background-image:url(&quot;' + esc(fotoValida(d).thumb || fotoValida(d).url) + '&quot;)"></div>' : '<div class="card-foto"></div>') +
         '<div class="card-topo"><div><h2>' + esc(d.nome) + '</h2>' +
         '<div class="sub">' + esc(d.pais) + ' · melhor época: ' + esc(d.melhorEpoca) + '</div></div>' +
         '<button class="estrela" data-acao="fav" data-id="' + d.id + '" title="Favoritar">' + (fav ? '★' : '☆') + '</button></div>' +
@@ -505,18 +529,18 @@
     }
     else if (acao === 'escolher-foto') {
       var escolhida = (S.resultados || [])[parseInt(el.getAttribute('data-i'), 10)];
-      if (escolhida) setCampo(id, 'foto', escolhida);
+      if (escolhida) setCampo(id, 'foto', Object.assign({ manual: true }, escolhida));
       S.fotoAberta = null; S.resultados = null; S.erroBusca = null;
     }
     else if (acao === 'usar-url') {
       var campoUrl = document.getElementById('url-foto');
       var endereco = campoUrl ? campoUrl.value.trim() : '';
       if (!/^https:\/\//i.test(endereco)) { alert('Cole um endereço que comece com https://'); return; }
-      setCampo(id, 'foto', { url: endereco, thumb: endereco, credito: '', licenca: '', link: endereco });
+      setCampo(id, 'foto', { manual: true, url: endereco, thumb: endereco, credito: '', licenca: '', link: endereco });
       S.fotoAberta = null; S.resultados = null; S.erroBusca = null;
     }
     else if (acao === 'tirar-foto') {
-      setCampo(id, 'foto', null);
+      setCampo(id, 'foto', { manual: true, url: '' });
     }
     else if (acao === 'remover') {
       if (confirm('Remover este destino da lista?')) {
